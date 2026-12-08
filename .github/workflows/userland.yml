@@ -63,9 +63,11 @@ jobs:
             --repo "${{ github.repository }}" \
             --pattern "${{ github.event.inputs.ios26_asset || 'ios26-min.tar.gz' }}" \
             --dir /tmp/ios26
-          # 最小集自带 full-system.py 之外的全部内容，解到 ios26/（保留仓库里的 full-system.py）
-          tar -xzf /tmp/ios26/*.tar.gz -C ios26
+          # 最小集自带 full-system.py 之外的全部内容。tar 的顶层已是 ios26/（打包时用了
+          # --transform），所以解到仓库根目录，让它落到 ios26/ 并保留仓库里的 full-system.py。
+          tar -xzf /tmp/ios26/*.tar.gz -C .
           ls ios26
+          ls ios26/rootfs
           python3 ios26/full-system.py check ios26
 
       - name: 编译（COMPILE_ONLY）
