@@ -81,16 +81,16 @@ jobs:
           grep -n 'CAMERA_SENSORS' build.sh
           IOS=../ios26 COMPILE_ONLY=1 bash build.sh
           echo "--- 架构判据（必须是 arm64e + LIB64 = cpusubtype 0x80000002） ---"
-          for f in ../obj/stage0 ../root/lib/*.dylib; do
+          for f in obj/stage0 root/lib/*.dylib; do
             [ -f "$f" ] || continue
             echo "$f: $(otool -hv "$f" | tail -1)"
           done
-          du -sh ../obj ../root
+          du -sh obj root
 
       - uses: actions/upload-artifact@v4
         with:
           name: userland-obj-root
           path: |
-            work/hackios-xnu-userland/obj/
-            work/hackios-xnu-userland/root/
+            work/hackios-xnu-userland/userland/obj/
+            work/hackios-xnu-userland/userland/root/
           if-no-files-found: error
