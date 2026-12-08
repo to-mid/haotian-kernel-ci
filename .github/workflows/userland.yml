@@ -74,6 +74,11 @@ jobs:
         run: |
           set -eux
           cd work/hackios-xnu-userland/userland
+          # K90 的相机 sensor module（../fw-camera/com.qti.sensormodule.*.bin）是从 K90 的 Android
+          # 提取的，haotian 没有；相机是独立工作项，这里把 build.sh 的相机循环变成可选：
+          # CAMERA_SENSORS 为空就不跑（build.sh 对缺失的 module 是 exit 1）。
+          sed -i '' 's/^for camera_sensor in front wide; do$/for camera_sensor in ${CAMERA_SENSORS:-}; do/' build.sh
+          grep -n 'CAMERA_SENSORS' build.sh
           IOS=../ios26 COMPILE_ONLY=1 bash build.sh
           echo "--- 架构判据（必须是 arm64e + LIB64 = cpusubtype 0x80000002） ---"
           for f in ../obj/stage0 ../root/lib/*.dylib; do
