@@ -53,12 +53,21 @@ jobs:
                       "$HOME/Library/Developer/Xcode/DerivedData" || true
           df -h /
 
-      - name: 装 GNU make
+      - name: 装 GNU make 与 nproc
         run: |
           set -eux
           # build-macos.sh 用 ${MAKE:-gmake}；XNU 的 makefile 需要 GNU make 4.x
           brew install make
           gmake --version | head -1
+          # XNU 的 makedefs/MakeInc.cmd 用 `nproc` 决定 MAKEJOBS=--jobs=$(nproc)，
+          # macOS 没有这个命令（K90 作者的机器有 coreutils）。没有它会看到
+          # "gmake: nproc: No such file or directory" → "expr: syntax error"
+          # → "the '-j' option requires a positive integer argument"。
+          mkdir -p "$HOME/bin"
+          printf '#!/bin/sh\nexec sysctl -n hw.ncpu\n' > "$HOME/bin/nproc"
+          chmod +x "$HOME/bin/nproc"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          "$HOME/bin/nproc"
 
       - name: 取内核仓库
         run: |
